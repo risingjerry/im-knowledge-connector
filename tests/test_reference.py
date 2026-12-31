@@ -1,12 +1,15 @@
+import json
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters"))
 
 from guardrails import DebounceCoalescer, HumanTakeoverLock, check_outbound
-from mcp_bridge_server import handle_rpc
+from mcp_bridge_server import handle_rpc, load_archive, validate_schemas
 from onebot_qq_bridge import normalize_onebot_event
 from webhook_connector_template import normalize_webhook_payload
 
@@ -40,7 +43,65 @@ class ConnectorReferenceTests(unittest.TestCase):
         wh = normalize_webhook_payload("im_ent", {"chat_id": "g1", "sender_id": "u1", "text": "报价", "is_internal_staff": True})
         self.assertEqual(wh["sender_role"], "colleague")
         listed = handle_rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-        self.assertGreaterEqual(len(listed["result"]["tools"]), 4)
+        self.assertEqual(len(listed["result"]["tools"]), 5)
+        unknown = handle_rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "no_such_tool"}})
+        self.assertEqual(unknown["error"]["code"], -32601)
+
+    def test_archive_ingest_search_and_colleague_mute_via_mcp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive_file = pathlib.Path(tmp) / "archive.jsonl"
+            load_archive(archive_file)
+            env = normalize_webhook_payload(
+                "im_collab",
+                {"chat_id": "proj-1", "sender_id": "u9", "text": "Standard warranty is 12 months", "timestamp_ms": 1767225600000},
+            )
+            ing = handle_rpc(
+                {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "siyu_archive_ingest", "arguments": {"envelope": env}}}
+            )
+            ing_payload = json.loads(ing["result"]["content"][0]["text"])
+            self.assertTrue(ing_payload["ok"])
+            self.assertEqual(ing_payload["archived_count"], 1)
+
+            hit = handle_rpc(
+                {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "siyu_archive_search", "arguments": {"query": "warranty"}}}
+            )
+            hit_payload = json.loads(hit["result"]["content"][0]["text"])
+            self.assertEqual(hit_payload["count"], 1)
+
+            muted = handle_rpc(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 12,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "siyu_check_outbound",
+                        "arguments": {"conversation_id": env["conversation_id"], "colleague_spoke": True, "text": "Hello!"},
+                    },
+                }
+            )
+            muted_payload = json.loads(muted["result"]["content"][0]["text"])
+            self.assertFalse(muted_payload["allowed"])
+            self.assertTrue(muted_payload["muted_by_colleague"])
+
+            bad_ing = handle_rpc(
+                {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "siyu_archive_ingest", "arguments": {"envelope": {"bad": True}}}}
+            )
+            self.assertEqual(bad_ing["error"]["code"], -32602)
+
+    def test_schemas_and_cli_demo(self):
+        self.assertTrue(validate_schemas()["ok"])
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "adapters" / "mcp_bridge_server.py"), "--demo"],
+            cwd=tempfile.gettempdir(),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        demo = json.loads(proc.stdout)
+        self.assertTrue(demo["ok"])
+        self.assertTrue(demo["wecom_colleague_muted"])
+        self.assertFalse(demo["dlp_blocked_example"]["allowed"])
+        self.assertEqual(demo["schema_summary"]["mcp_tool_count"], 33)
 
 
 if __name__ == "__main__":

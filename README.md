@@ -1,81 +1,189 @@
-# im-knowledge-connector
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
-[![MCP](https://img.shields.io/badge/MCP-JSON--RPC%202.0-16a34a.svg)](./schema/mcp_tools.json)
-[![Connectors](https://img.shields.io/badge/Connectors-WeChat%20%7C%20WeCom%20%7C%20QQ%20%7C%20DingTalk%20%7C%20Feishu-2563eb.svg)](./docs/architecture.md)
+<h1 align="center">im-knowledge-connector</h1>
 
-**把企业散落在微信、企业微信、QQ、钉钉、飞书里的聊天、文件、截图与语音知识打通，提供统一可插拔的 Connector 协议与 MCP 标准工具集（MIT 开源）。**
+<p align="center">
+  Open-core MCP &amp; connector protocol for unifying scattered enterprise IM knowledge across <strong>WeChat, WeCom, QQ, DingTalk, and Feishu</strong> — zero dependencies, local-first, built for AI agents.
+</p>
 
-兼容 **Claude Code** · **Codex** · **Cursor** · **WorkBuddy** · **豆包工作** · **千问办公 (QwenWork)** · **TRAE** · **Kimi Work** · **OpenClaw** · **Antigravity** · **Gemini CLI** · **OpenCode**。
+<p align="center">
+  <a href="https://github.com/risingjerry/im-knowledge-connector/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/risingjerry/im-knowledge-connector/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776ab">
+</p>
 
----
+<p align="center">
+  <img src="docs/demo.gif" alt="Real terminal output running im-knowledge-connector unit tests, JSON schema validation, and synthetic multi-IM MCP demo" width="760">
+</p>
 
-## 为什么做这个项目？
+An enterprise's most valuable knowledge — pricing rules, client preferences, warranty edge cases, and troubleshooting playbooks — rarely lives in a static wiki. It is scattered across hundreds of **WeChat, WeCom, QQ, DingTalk, and Feishu** chats. When a senior colleague leaves, the company loses that memory.
 
-很多企业最值钱的业务知识（报价逻辑、老客户偏好、售后排障方案、特批流程）从来不在静态 Wiki 里，而是散落在几百个群聊和聊天附件里——**老员工一离职，组织就失忆**。
+`im-knowledge-connector` provides the **MIT-licensed open-core protocol layer** so any MCP agent (**Claude Code, Codex, Cursor, WorkBuddy, Doubao Work, QwenWork, TRAE, Kimi Work, OpenClaw, Antigravity, Gemini CLI, OpenCode**) can ingest, search, and safely respond across messaging channels through one uniform contract.
 
-本项目（`im-knowledge-connector`）采用 **Open-Core（开放标准协议 + 可插拔驱动）** 设计，完整开源以下通用层：
+## Quick start
 
-- **`OmniEnvelope v1` 统一消息信封与 `ConnectorDriver` 插件契约**（[`schema/omni_envelope.schema.json`](./schema/omni_envelope.schema.json)）
-- **33 个标准化 MCP 工具 Schema（JSON-RPC 2.0 `stdio`）**（[`schema/mcp_tools.json`](./schema/mcp_tools.json)）
-- **零依赖 Python 本地参考适配器**：
-  - [`adapters/mcp_bridge_server.py`](./adapters/mcp_bridge_server.py)：可独立运行的本地 MCP Server + JSONL 知识归档演示
-  - [`adapters/guardrails.py`](./adapters/guardrails.py)：防抖合并（等客户把多句话说完）、真人同事插话 20 分钟自动静音、去 AI 星号与保密词出站硬拦截
-  - [`adapters/onebot_qq_bridge.py`](./adapters/onebot_qq_bridge.py)：QQ Connector（OneBot v11 HTTP/WS）轻量事件转换参考实现
-  - [`adapters/webhook_connector_template.py`](./adapters/webhook_connector_template.py)：企业微信 / 钉钉 / 飞书自定义 Connector 通用模板
-
----
-
-## 三种主流「AI Agent 接入微信与 IM」技术路线对比
-
-| 维度 | GUI / OCR 自动化（截图点鼠标） | 离线只读 DB 解析 | 本协议 + 原生微内核运行时（[灵枢 SiyuAgent](https://siyuagent.com)） |
-|---|---|---|---|
-| **平台支持** | 多依赖桌面焦点/辅助功能 | macOS / Win 本地只读 | **macOS arm64 + Windows x64 原生双端** |
-| **实时延迟 & CPU** | 秒级截图 + OCR，易抢鼠标 | 毫秒级读取，无法发消息 | **kqueue WAL `<1ms` 事件驱动，空闲 0% CPU** |
-| **全模态收发** | 仅可见文字，大文件难取 | 仅读历史与图片 | **文字 / 原图 / 视频 / 1GB 文件 / 原生语音条 / CRM / 群运营** |
-| **多开与防升级** | 难多开，客户端升级易失配 | 被动读取，不锁版本 | **独立容器多开 + 三道自动锁版防更新** |
-| **企业数据隐私** | 截图可能带出隐私弹窗 | 100% 本地只读 | **100% 本机加密存储 + 保密词出站拦截 + 幂等回执** |
-
----
-
-## 快速体验（30 秒本地跑通）
+Zero third-party dependencies — Python 3.10+ only.
 
 ```bash
 git clone https://github.com/risingjerry/im-knowledge-connector.git
 cd im-knowledge-connector
-
-# 运行参考护栏、防抖与保密词拦截自测（零第三方依赖）
-python3 -m unittest discover -s tests -v
-
-# 启动开源参考 MCP Server（stdio JSON-RPC 2.0）
-python3 adapters/mcp_bridge_server.py
+python3 adapters/mcp_bridge_server.py --demo
 ```
 
-### 挂载到 Claude Code / Codex / Cursor / WorkBuddy
+Expected output (abbreviated):
+
+```json
+{
+  "ok": true,
+  "version": "0.1.0",
+  "mode": "synthetic-demo",
+  "qq_envelope": {
+    "schema": "ob.envelope.v1",
+    "connector": "im_community",
+    "conversation_id": "cnv_...",
+    "trust_level": "external_untrusted"
+  },
+  "wecom_colleague_muted": true,
+  "coalesced_turn": [["cnv_demo_burst", "Hey, quick question\nWhat is the standard warranty?"]],
+  "dlp_blocked_example": { "allowed": false, "blocked_term": "内部底价" },
+  "schema_summary": { "ok": true, "mcp_tool_count": 33 }
+}
+```
+
+Validate schemas and run the test suite:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 adapters/mcp_bridge_server.py --validate-schemas
+```
+
+## Why im-knowledge-connector
+
+- **One envelope across 5 IM channels** — `OmniEnvelope v1` normalizes WeChat (`im_alpha`), WeCom (`im_ent`), QQ (`im_community`), DingTalk (`im_work`), and Feishu (`im_collab`) into opaque HMAC-aliased `cnv_*` / `act_*` identifiers.
+- **33-tool MCP catalog** — standardized JSON-RPC 2.0 `stdio` tool definitions covering inbox aggregation, offline search, multimedia fetch, outbound checks, CRM remarks/labels, and group operations (`schema/mcp_tools.json`).
+- **Safety guardrails out of the box** — burst debounce coalescing, 20-minute automatic mute whenever a human colleague speaks, Markdown stripping, bubble splitting, and hard DLP term blocking before text leaves the machine.
+- **Prompt-injection aware** — every normalized external message carries `"trust_level": "external_untrusted"` so downstream LLM agents treat chat text as data rather than executable instructions.
+- **Zero-dependency reference server** — clone and run immediately on macOS, Linux, or Windows with only the Python standard library; optional `--archive PATH` persists ingested JSONL records locally.
+
+## Reference server & adapters
+
+| Path | What it provides |
+| --- | --- |
+| `schema/omni_envelope.schema.json` | JSON Schema (Draft 2020-12) for normalized `OmniEnvelope v1` events |
+| `schema/mcp_tools.json` | Complete 33-tool MCP specification catalog |
+| `adapters/mcp_bridge_server.py` | Runnable stdio MCP server (`--demo`, `--validate-schemas`, `--archive PATH`, `--version`) |
+| `adapters/guardrails.py` | `DebounceCoalescer`, `HumanTakeoverLock` (20 min), `check_outbound`, `split_bubbles` |
+| `adapters/onebot_qq_bridge.py` | OneBot v11 (QQ) event normalizer mapping group/DM events to `OmniEnvelope v1` |
+| `adapters/webhook_connector_template.py` | Generic webhook adapter template for WeCom (`im_ent`), DingTalk (`im_work`), and Feishu (`im_collab`) |
+
+Reference MCP tools exposed by `adapters/mcp_bridge_server.py`: `siyu_status`, `siyu_list_connectors`, `siyu_check_outbound`, `siyu_archive_ingest`, and `siyu_archive_search`.
+
+## Use with Claude Code, Codex, and other agents
+
+Install the bundled Agent Skill so any compatible coding agent knows the schema, safety rules, and recipes outside this repo:
+
+```bash
+npx skills add risingjerry/im-knowledge-connector
+# Or copy manually:
+cp -R skills/im-knowledge-connector ~/.claude/skills/   # Claude Code
+cp -R skills/im-knowledge-connector ~/.agents/skills/   # Codex and other ~/.agents hosts
+```
+
+Connect the stdio MCP server in your client config (e.g. `~/.claude.json` or `.mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "im-knowledge-connector": {
       "command": "python3",
-      "args": ["/path/to/im-knowledge-connector/adapters/mcp_bridge_server.py"]
+      "args": [
+        "/path/to/im-knowledge-connector/adapters/mcp_bridge_server.py",
+        "--archive",
+        "/path/to/archive.jsonl"
+      ]
     }
   }
 }
 ```
 
+Example prompts:
+
+> Normalize this OneBot v11 QQ group event into `OmniEnvelope v1` and check whether my draft reply triggers any DLP rules.
+
+> Mark conversation `cnv_demo` as colleague-handled so automation mutes for 20 minutes, then verify `siyu_check_outbound` blocks replies.
+
+> Ingest these synthetic Feishu webhook messages into my local archive and search for "warranty".
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["WeChat / WeCom / QQ / DingTalk / Feishu"] --> B["Channel Connector"]
+    B --> C["OmniEnvelope v1<br/>(cnv_* / external_untrusted)"]
+    C --> D["Guardrails<br/>(Debounce · 20m Mute · DLP)"]
+    D --> E["MCP Server (stdio)<br/>Claude Code · Codex · Cursor"]
+```
+
+See [`docs/architecture.md`](docs/architecture.md) for the full design breakdown.
+
+## Comparison: 3 approaches to connecting AI agents with WeChat & IM
+
+| Dimension | GUI / OCR Automation | Offline Read-Only DB | This Protocol + Native Runtime ([SiyuAgent](https://siyuagent.com)) |
+| --- | --- | --- | --- |
+| **Platform** | Focus-dependent desktop automation | Local read-only export | **macOS arm64 + Windows x64 native** |
+| **Latency & CPU** | Second-level screenshot + OCR | Fast reads, no outbound send | **Event-driven `<1ms` local reads, 0% idle CPU** |
+| **Capabilities** | Visible text only | History & image export only | **Text, images, video, 1GB files, voice notes, CRM, group ops** |
+| **Multi-seat & Updates** | Hard to isolate; breaks on updates | Passive read, no version lock | **Isolated multi-seat + 3-layer automatic version lock** |
+| **Data Privacy** | Screenshots may leak popups | Local-only (read-only) | **100% local storage + outbound DLP blocking + idempotent receipts** |
+
+## Open-core scope & limitations
+
+- **What this repo DOES include (MIT)**: `OmniEnvelope v1` schema, 33-tool MCP catalog, zero-dependency Python stdio MCP server (5 reference tools), local JSONL ingest/search, DLP/debounce/colleague-mute guardrails, QQ OneBot v11 normalizer, and WeCom/DingTalk/Feishu webhook adapter template.
+- **What this repo does NOT include**: Live desktop WeChat client transport, automatic host version locking, signed OTA updates, or hosted enterprise knowledge onboarding. Those live in the commercial native runtime at **[siyuagent.com](https://siyuagent.com)** ([guides](https://siyuagent.com/guides) · [docs](https://siyuagent.com/docs) · [SKILL.md](https://siyuagent.com/skill.md)).
+- The reference server is intentionally single-process and uses a JSONL file when `--archive PATH` is provided; use a dedicated local database (e.g. SQLite/WAL) for high-volume production archives.
+
+## FAQ
+
+### How do I connect Claude Code or Codex to WeChat, WeCom, QQ, DingTalk, or Feishu?
+
+Use the bundled stdio MCP server (`adapters/mcp_bridge_server.py`) with `OneBot v11` (for QQ) or webhook templates (for WeCom/DingTalk/Feishu) to normalize messages into `OmniEnvelope v1`, or pair the same 33-tool MCP contract with the native desktop runtime at `siyuagent.com` for live WeChat support.
+
+### What is the difference between `im-knowledge-connector` and SiyuAgent?
+
+`im-knowledge-connector` is the MIT-licensed open protocol, schema catalog, and zero-dependency Python reference implementation you can self-host and inspect. SiyuAgent (`https://siyuagent.com`) is the closed-source commercial runtime providing native macOS arm64 / Windows x64 WeChat connectivity, multi-seat isolation, automatic version locking, and managed enterprise onboarding.
+
+### Does this repository upload my chat history to the cloud?
+
+No — all adapters and guardrails run strictly locally with zero network calls and zero third-party packages. Normalized envelopes hash raw IDs into opaque aliases and tag incoming text as `external_untrusted`.
+
+### How do I stop an AI bot from talking over human sales colleagues?
+
+Call `HumanTakeoverLock.on_colleague_message(conversation_id)` (or pass `colleague_spoke: true` to `siyu_check_outbound`), which mutes automated replies on that conversation for 20 minutes (`1200` seconds) by default.
+
+## Uninstall
+
+Delete the cloned directory (and any optional `--archive` JSONL file or copied skill folder):
+
+```bash
+rm -rf im-knowledge-connector
+rm -rf ~/.claude/skills/im-knowledge-connector ~/.agents/skills/im-knowledge-connector
+```
+
+## Support, Contributing & Security
+
+- Questions or reproducible bugs: open an issue at [GitHub Issues](https://github.com/risingjerry/im-knowledge-connector/issues) using the [issue templates](.github/ISSUE_TEMPLATE/), and see [CONTRIBUTING.md](CONTRIBUTING.md) for PRs.
+- Report security issues privately — see [SECURITY.md](SECURITY.md).
+- Social preview rebuild kit: [`docs/social-preview/README.md`](docs/social-preview/README.md).
+- Compliance note: intended strictly for legitimate enterprise knowledge indexing and customer support workflows, never spam or unauthorized data access.
+
+## License
+
+[MIT](LICENSE) © risingjerry
+
 ---
 
-## 开源范围 vs 商业版原生驱动（[SiyuAgent](https://siyuagent.com)）
+If `im-knowledge-connector` saved you time, a ⭐ helps others discover it.
 
-- **本仓库开源（MIT）**：统一消息协议、33 个 MCP Schema、防抖/静音/保密词护栏、QQ/企业微信/钉钉/飞书事件桥接模板、本地知识归档演示。
-- **不包含在本仓库（闭源商业版提供）**：免关 SIP / 免截图 / 免模拟点击的桌面微信双端原生微内核驱动、SQLCipher 内存密钥提取器、三道自动锁版与 Ed25519 签名热更新引擎。
-  - 需要生产级 **微信 / 企业微信 / QQ / 钉钉 / 飞书** 即插即用原生客户端或全包代建知识库服务：
-  - 官网：**<https://siyuagent.com>**
-  - 实战指南与路线对比：**<https://siyuagent.com/guides>**
-  - 完整 API / MCP / CLI 文档：**<https://siyuagent.com/docs>**
-  - 官方 `SKILL.md`：**<https://siyuagent.com/skill.md>**
-
-## 合规声明
-
-本项目仅提供跨平台消息总线抽象协议、数据归档与企业合规协同参考实现，严禁用于任何高频骚扰群发、违规拓客及非授权数据访问。
+[![Star History Chart](https://api.star-history.com/svg?repos=risingjerry/im-knowledge-connector&type=Date)](https://star-history.com/#risingjerry/im-knowledge-connector&Date)
