@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://siyuagent.com/schemas/omni_envelope.v1.json",
+  "title": "OmniEnvelope v1",
+  "description": "Channel-agnostic normalized message envelope for WeChat, WeCom, QQ, DingTalk, and Feishu knowledge connectors.",
+  "type": "object",
+  "required": ["schema", "connector", "seat_id", "conversation_id", "sender_id", "sender_role", "kind", "text", "timestamp_ms"],
+  "properties": {
+    "schema": { "const": "ob.envelope.v1" },
+    "connector": { "type": "string", "enum": ["im_alpha", "im_ent", "im_community", "im_work", "im_collab", "custom"] },
+    "seat_id": { "type": "string" },
+    "conversation_id": { "type": "string", "description": "Opaque HMAC-aliased conversation ID (never leaks raw vendor IDs to untrusted LLMs)" },
+    "sender_id": { "type": "string" },
+    "sender_role": { "type": "string", "enum": ["external", "colleague", "seat_self", "system"] },
+    "kind": { "type": "string", "enum": ["text", "image", "audio", "video", "file", "recall", "system"] },
+    "text": { "type": "string" },
+    "mentions_seat": { "type": "boolean" },
+    "trust_level": { "const": "external_untrusted" },
+    "timestamp_ms": { "type": "integer" }
+  }
+}

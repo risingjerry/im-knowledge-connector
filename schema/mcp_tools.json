@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "protocol": "MCP JSON-RPC 2.0 (2024-11-05)",
+  "count": 33,
+  "homepage": "https://siyuagent.com/docs",
+  "tools": [
+    {
+      "domain": "core",
+      "label": "接入与运行",
+      "name": "siyu_status",
+      "params": "无",
+      "description": "查看本机守护进程健康度、API Key 授权工作号上限、已开通能力域与护栏状态。"
+    },
+    {
+      "domain": "core",
+      "label": "接入与运行",
+      "name": "siyu_onboard_seat",
+      "params": "seat_id, mode (inplace|clone), wait_qr_secs",
+      "description": "一键引导工作号接入：默认直接接入当前客户端（inplace，保留全部历史聊天记录），也支持新建独立多开工作端扫码（clone）。"
+    },
+    {
+      "domain": "core",
+      "label": "接入与运行",
+      "name": "siyu_list_connectors",
+      "params": "无",
+      "description": "列出全部内置与动态加载的可复用连接器插件（im_alpha / im_ent / im_community / im_work / im_collab 等）。"
+    },
+    {
+      "domain": "core",
+      "label": "接入与运行",
+      "name": "siyu_list_seats",
+      "params": "无",
+      "description": "列出本机跨所有连接器已挂载的工作号及实时在线健康状态。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_get_inbox",
+      "params": "seat_id (可选), unread_only (可选), limit (可选)",
+      "description": "跨工作号聚合未读收件箱会话，自带 unread_count 与真人销售跟单静音锁标记。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_list_conversations",
+      "params": "seat_id (必填), limit (可选, 默认 30)",
+      "description": "获取指定工作号最近活跃的群聊与私聊会话列表（返回脱敏 conversation_id）。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_get_messages",
+      "params": "seat_id (必填), conversation_id (必填), limit (可选)",
+      "description": "读取指定会话最近历史消息（文本、高清原图引用、语音转写、视频、文件与表情）。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_search_messages",
+      "params": "seat_id, conversation_id, query (均必填)",
+      "description": "在指定会话本地历史记录中按关键词毫秒级离线检索消息。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_fetch_asset",
+      "params": "seat_id, asset_ref, save_path (均必填)",
+      "description": "解码并导出客户发来的高清原图、语音 WAV、视频或附件到本地路径供多模态模型直接查看。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_await_turns",
+      "params": "after_seq (可选), limit (可选)",
+      "description": "拉取防抖合并完成（等客户把多句话与图片说完后）的待回复语义轮次 SemanticTurn。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_get_context",
+      "params": "conversation_id (必填), max_tokens (可选)",
+      "description": "获取按 Token 预算裁剪后的对话上下文，并返回真人销售插话 20 分钟自动静音锁状态。"
+    },
+    {
+      "domain": "core",
+      "label": "数据与媒体",
+      "name": "siyu_manage_todos",
+      "params": "action (list|set|done), conversation_id, note",
+      "description": "管理会话级售后与跟单待办事项台账。"
+    },
+    {
+      "domain": "messaging",
+      "label": "全模态收发",
+      "name": "siyu_send_reply",
+      "params": "request_id, seat_id, conversation_id, text, kind, mentions, dry_run",
+      "description": "发送文字、高清图、视频、1GB 大文件、原生语音条或表情（支持 @成员、dry_run 预检、保密词拦截与自然拆句）。"
+    },
+    {
+      "domain": "messaging",
+      "label": "全模态收发",
+      "name": "siyu_forward_message",
+      "params": "seat_id, source_message_id, target_conversation_id",
+      "description": "将既有消息或多媒体资产原生转发至目标客户群或私聊会话。"
+    },
+    {
+      "domain": "messaging",
+      "label": "全模态收发",
+      "name": "siyu_recall_message",
+      "params": "seat_id, conversation_id, message_id",
+      "description": "在有效撤回窗口内精准撤回工作号刚发出的指定消息。"
+    },
+    {
+      "domain": "messaging",
+      "label": "全模态收发",
+      "name": "siyu_get_receipt",
+      "params": "request_id (必填)",
+      "description": "零接触查询指定 request_id 的发件箱最终投递回执（防止超时未知状态下重复刷屏）。"
+    },
+    {
+      "domain": "messaging",
+      "label": "会话状态",
+      "name": "siyu_session_action",
+      "params": "seat_id, conversation_id, action (mark_read|mark_unread|mute|pin|hide)",
+      "description": "修改会话状态：一键清红点标为已读、标为未读跟进、免打扰、置顶重点客户或折叠归档。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户 CRM",
+      "name": "siyu_find_contacts",
+      "params": "seat_id (必填), query (必填), kind (可选)",
+      "description": "零接触离线按备注、昵称或群名检索联系人与群；多候选自动返回 requires_confirmation=true 防误发。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户 CRM",
+      "name": "siyu_list_friend_requests",
+      "params": "seat_id (必填)",
+      "description": "离线扫描待通过好友请求与「加过我」单向意向客户雷达。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户 CRM",
+      "name": "siyu_manage_friend",
+      "params": "seat_id, action (accept|accept_added_me|add), actor_id/query, greeting, remark",
+      "description": "通过好友申请、一键回加单向客户，或带持久化 10 分钟安全冷却频控搜号加好友。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户 CRM",
+      "name": "siyu_update_remark",
+      "params": "seat_id, actor_id, expected_old_remark, new_remark",
+      "description": "带 CAS 乐观锁防并发覆盖地修改客户备注名并自动回读校验。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户 CRM",
+      "name": "siyu_manage_labels",
+      "params": "seat_id, action (list|create|assign|delete), label_name, actor_id",
+      "description": "客户标签列表、创建、批量打标与空标签清理（非空标签强制拒绝误删）。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户群运营",
+      "name": "siyu_get_group_members",
+      "params": "seat_id (必填), conversation_id (必填)",
+      "description": "离线读取指定客户群的成员名单、群内昵称与最新群公告全文。"
+    },
+    {
+      "domain": "crm",
+      "label": "客户群运营",
+      "name": "siyu_manage_group",
+      "params": "seat_id, action (create|invite|confirm_invite|remove|rename|my_nickname)",
+      "description": "客户群运营闭环：一键建交付群、拉人、大群邀请确认、移出成员、改群名及修改本号群昵称。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "动态与背调",
+      "name": "siyu_list_feed",
+      "params": "seat_id, actor_id (可选), limit (可选)",
+      "description": "读取最新客户动态时间线或指定重点决策人的历史动态列表。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "动态与背调",
+      "name": "siyu_export_feed_dossier",
+      "params": "seat_id, actor_id, subject_name, save_path",
+      "description": "一键导出自包含离线 HTML 客户动态背调档案（含图文动态与互动时间轴，0600 权限本地保存）。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "动态与背调",
+      "name": "siyu_search_poi",
+      "params": "seat_id, keyword, city (可选)",
+      "description": "检索动态发布所需的真实地理位置 POI 坐标标签。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "动态与背调",
+      "name": "siyu_publish_feed",
+      "params": "seat_id, stage (draft|commit), text, media_paths, poi_name, draft_id",
+      "description": "两阶段安全发布企业动态：先生成预览草稿（draft），经确认后再正式发布（commit）。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "动态与背调",
+      "name": "siyu_interact_feed",
+      "params": "seat_id, feed_id, action (like|comment|delete), comment_text",
+      "description": "对客户动态执行点赞关怀、评论互动或删除自有动态。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "原生语音",
+      "name": "siyu_synth_voice",
+      "params": "seat_id, text, voice_id (可选), conversation_id (可选)",
+      "description": "将回复文本合成为 16kHz 克隆原声 WAV，并可直接作为原生语音条发往目标会话。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "原生语音",
+      "name": "siyu_voice_call",
+      "params": "seat_id, actor_id, action (dial|hangup)",
+      "description": "向指定客户发起桌面实时语音通话呼叫或挂断。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "护栏与红包",
+      "name": "siyu_manage_envelope",
+      "params": "seat_id, action (ledger|probe|claim|watch_scan), conversation_id, server_id, thank_text (可选)",
+      "description": "查询本地红包审计台账、24h 监听或在策略允许范围内执行拆领；可选启用 thank_text 自动回谢（默认关闭，仅对非本人且金额>0 的成功拆领异步发送）。"
+    },
+    {
+      "domain": "feed_voice",
+      "label": "护栏与红包",
+      "name": "siyu_apply_policy",
+      "params": "dsl (必填)",
+      "description": "零停机编译并热更新防抢话静音时长、分句字数与保密词拦截规则脚本。"
+    }
+  ]
+}
