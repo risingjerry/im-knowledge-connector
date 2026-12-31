@@ -95,6 +95,7 @@ class ConnectorReferenceTests(unittest.TestCase):
             cwd=tempfile.gettempdir(),
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=True,
         )
         demo = json.loads(proc.stdout)
